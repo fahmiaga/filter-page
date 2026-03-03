@@ -1,27 +1,229 @@
-import { useSearchParams, useLoaderData } from 'react-router-dom';
+import { useSearchParams, useLoaderData } from "react-router-dom";
 
+// SelectInput Component
+function SelectInput({
+  label,
+  id,
+  name,
+  value,
+  onChange,
+  options,
+  disabled = false,
+  placeholder = "Pilih...",
+  icon,
+}) {
+  return (
+    <div className="mb-6">
+      <label
+        htmlFor={id}
+        className="block text-xs font-semibold text-gray-600 uppercase tracking-widest mb-3"
+      >
+        {icon && <span className="inline-block mr-2">{icon}</span>}
+        {label}
+      </label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm appearance-none bg-white cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+          disabled
+            ? "bg-gray-100 text-gray-400 cursor-not-allowed opacity-60"
+            : "text-gray-900 hover:border-gray-400"
+        }`}
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "right 1rem center",
+          paddingRight: "2.5rem",
+        }}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+// Header Component
+function Header({ selectedProvince, selectedRegency, selectedDistrict }) {
+  return (
+    <nav className="w-full border-b border-gray-200 px-8 py-4">
+      <div className="breadcrumb text-xs text-gray-500 uppercase tracking-wide">
+        <span>Indonesia</span>
+        {selectedProvince && (
+          <>
+            <span className="mx-2">&rsaquo;</span>
+            <span>{selectedProvince.name}</span>
+          </>
+        )}
+        {selectedRegency && (
+          <>
+            <span className="mx-2">&rsaquo;</span>
+            <span>{selectedRegency.name}</span>
+          </>
+        )}
+        {selectedDistrict && (
+          <>
+            <span className="mx-2">&rsaquo;</span>
+            <span>{selectedDistrict.name}</span>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+// Sidebar Component
+function Sidebar({
+  data,
+  selectedProvinceId,
+  selectedRegencyId,
+  selectedDistrictId,
+  filteredRegencies,
+  filteredDistricts,
+  onProvinceChange,
+  onRegencyChange,
+  onDistrictChange,
+  onReset,
+}) {
+  return (
+    <div className="w-1/6 bg-gray-50 border-r border-gray-200 px-4 flex flex-col">
+      <div className="flex items-center mb-8 mt-8">
+        <span>🌍</span>
+        <h4>Frontend Assessment</h4>
+      </div>
+      <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-6 pl-8">
+        Filter Wilayah
+      </h2>
+
+      {/* Province Select */}
+      <SelectInput
+        label="Provinsi"
+        id="province"
+        name="province"
+        value={selectedProvinceId}
+        onChange={onProvinceChange}
+        options={data.provinces}
+        placeholder="Pilih Provinsi"
+        icon="📍"
+      />
+
+      {/* Regency Select */}
+      <SelectInput
+        label="Kota/Kabupaten"
+        id="regency"
+        name="regency"
+        value={selectedRegencyId}
+        onChange={onRegencyChange}
+        options={filteredRegencies}
+        placeholder="Pilih Kota/Kabupaten"
+        icon="🏙️"
+        disabled={!selectedProvinceId}
+      />
+
+      {/* District Select */}
+      <SelectInput
+        label="Kecamatan"
+        id="district"
+        name="district"
+        value={selectedDistrictId}
+        onChange={onDistrictChange}
+        options={filteredDistricts}
+        placeholder="Pilih Kecamatan"
+        icon="📌"
+        disabled={!selectedRegencyId}
+      />
+
+      {/* Reset Button */}
+      <button
+        onClick={onReset}
+        className="w-full px-4 py-2 border-2 border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors font-semibold text-sm uppercase tracking-wide pointer-events-auto
+"
+      >
+        ⟲ Reset
+      </button>
+    </div>
+  );
+}
+
+// Content Area Component
+function ContentArea({ selectedProvince, selectedRegency, selectedDistrict }) {
+  return (
+    <div className="flex-1 p-8 flex flex-col items-center text-center bg-gray-50">
+      {/* Display Selected Region */}
+      {selectedProvince && (
+        <div className="mb-12">
+          <p className="text-xs font-semibold text-blue-500 uppercase tracking-widest mb-2">
+            Provinsi
+          </p>
+          <h1 className="text-5xl font-bold text-gray-900">
+            {selectedProvince.name}
+          </h1>
+        </div>
+      )}
+
+      {selectedRegency && (
+        <div className="mb-12">
+          <p className="text-xs font-semibold text-blue-500 uppercase tracking-widest mb-2">
+            Kota / Kabupaten
+          </p>
+          <h1 className="text-5xl font-bold text-gray-900">
+            {selectedRegency.name}
+          </h1>
+        </div>
+      )}
+
+      {selectedDistrict && (
+        <div className="mb-12">
+          <p className="text-xs font-semibold text-blue-500 uppercase tracking-widest mb-2">
+            Kecamatan
+          </p>
+          <h1 className="text-5xl font-bold text-gray-900">
+            {selectedDistrict.name}
+          </h1>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Main FilterPage Component
 export default function FilterPage() {
   const data = useLoaderData();
   const [searchParams, setSearchParams] = useSearchParams();
-  
+
   // Get current values from URL searchParams
-  const selectedProvinceId = searchParams.get('province') || '';
-  const selectedRegencyId = searchParams.get('regency') || '';
-  const selectedDistrictId = searchParams.get('district') || '';
+  const selectedProvinceId = searchParams.get("province") || "";
+  const selectedRegencyId = searchParams.get("regency") || "";
+  const selectedDistrictId = searchParams.get("district") || "";
 
   // Get names from data for breadcrumb
-  const selectedProvince = data.provinces.find(p => p.id === parseInt(selectedProvinceId));
-  const selectedRegency = data.regencies.find(r => r.id === parseInt(selectedRegencyId));
-  const selectedDistrict = data.districts.find(d => d.id === parseInt(selectedDistrictId));
+  const selectedProvince = data.provinces.find(
+    (p) => p.id === parseInt(selectedProvinceId),
+  );
+  const selectedRegency = data.regencies.find(
+    (r) => r.id === parseInt(selectedRegencyId),
+  );
+  const selectedDistrict = data.districts.find(
+    (d) => d.id === parseInt(selectedDistrictId),
+  );
 
   // Filter regencies based on selected province
   const filteredRegencies = selectedProvinceId
-    ? data.regencies.filter(r => r.province_id === parseInt(selectedProvinceId))
+    ? data.regencies.filter(
+        (r) => r.province_id === parseInt(selectedProvinceId),
+      )
     : [];
 
   // Filter districts based on selected regency
   const filteredDistricts = selectedRegencyId
-    ? data.districts.filter(d => d.regency_id === parseInt(selectedRegencyId))
+    ? data.districts.filter((d) => d.regency_id === parseInt(selectedRegencyId))
     : [];
 
   // Handler for province change
@@ -29,7 +231,7 @@ export default function FilterPage() {
     const value = e.target.value;
     const newParams = new URLSearchParams();
     if (value) {
-      newParams.set('province', value);
+      newParams.set("province", value);
     }
     setSearchParams(newParams);
   };
@@ -39,11 +241,11 @@ export default function FilterPage() {
     const value = e.target.value;
     const newParams = new URLSearchParams(searchParams);
     if (value) {
-      newParams.set('regency', value);
-      newParams.delete('district');
+      newParams.set("regency", value);
+      newParams.delete("district");
     } else {
-      newParams.delete('regency');
-      newParams.delete('district');
+      newParams.delete("regency");
+      newParams.delete("district");
     }
     setSearchParams(newParams);
   };
@@ -53,9 +255,9 @@ export default function FilterPage() {
     const value = e.target.value;
     const newParams = new URLSearchParams(searchParams);
     if (value) {
-      newParams.set('district', value);
+      newParams.set("district", value);
     } else {
-      newParams.delete('district');
+      newParams.delete("district");
     }
     setSearchParams(newParams);
   };
@@ -66,161 +268,32 @@ export default function FilterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navigation/Breadcrumb Section */}
-      <nav className="bg-gray-50 border-b border-gray-200 px-6 py-4">
-        <div className="breadcrumb text-sm text-gray-600">
-          <span>Indonesia</span>
-          {selectedProvince && (
-            <>
-              <span className="mx-2">&gt;</span>
-              <span>{selectedProvince.name}</span>
-            </>
-          )}
-          {selectedRegency && (
-            <>
-              <span className="mx-2">&gt;</span>
-              <span>{selectedRegency.name}</span>
-            </>
-          )}
-          {selectedDistrict && (
-            <>
-              <span className="mx-2">&gt;</span>
-              <span>{selectedDistrict.name}</span>
-            </>
-          )}
-        </div>
-      </nav>
+    <main className="flex h-screen">
+      <Sidebar
+        data={data}
+        selectedProvinceId={selectedProvinceId}
+        selectedRegencyId={selectedRegencyId}
+        selectedDistrictId={selectedDistrictId}
+        filteredRegencies={filteredRegencies}
+        filteredDistricts={filteredDistricts}
+        onProvinceChange={handleProvinceChange}
+        onRegencyChange={handleRegencyChange}
+        onDistrictChange={handleDistrictChange}
+        onReset={handleReset}
+      />
 
-      <main className="px-6 py-8">
-        {/* Filter Section */}
-        <div className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 text-gray-900">Filter by Region</h2>
-          
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {/* Province Select */}
-            <div>
-              <label htmlFor="province" className="block text-sm font-medium text-gray-700 mb-2">
-                Province
-              </label>
-              <select
-                id="province"
-                name="province"
-                value={selectedProvinceId}
-                onChange={handleProvinceChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              >
-                <option value="">Select Province</option>
-                {data.provinces.map(province => (
-                  <option key={province.id} value={province.id}>
-                    {province.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Regency Select */}
-            <div>
-              <label htmlFor="regency" className="block text-sm font-medium text-gray-700 mb-2">
-                Regency / City
-              </label>
-              <select
-                id="regency"
-                name="regency"
-                value={selectedRegencyId}
-                onChange={handleRegencyChange}
-                disabled={!selectedProvinceId}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                  !selectedProvinceId 
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-                    : 'text-gray-900'
-                }`}
-              >
-                <option value="">Select Regency / City</option>
-                {filteredRegencies.map(regency => (
-                  <option key={regency.id} value={regency.id}>
-                    {regency.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* District Select */}
-            <div>
-              <label htmlFor="district" className="block text-sm font-medium text-gray-700 mb-2">
-                District
-              </label>
-              <select
-                id="district"
-                name="district"
-                value={selectedDistrictId}
-                onChange={handleDistrictChange}
-                disabled={!selectedRegencyId}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 ${
-                  !selectedRegencyId 
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-                    : 'text-gray-900'
-                }`}
-              >
-                <option value="">Select District</option>
-                {filteredDistricts.map(district => (
-                  <option key={district.id} value={district.id}>
-                    {district.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Reset Button */}
-          <button
-            onClick={handleReset}
-            className="mt-4 px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 transition-colors"
-          >
-            Reset Filters
-          </button>
-        </div>
-
-        {/* Display Selected Region */}
-        {selectedDistrict && (
-          <div className="mt-12">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-8">
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                {selectedDistrict.name}
-              </h1>
-              <p className="text-lg text-gray-600">
-                {selectedRegency?.name}, {selectedProvince?.name}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {selectedRegency && !selectedDistrict && (
-          <div className="mt-12">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-8">
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                {selectedRegency.name}
-              </h1>
-              <p className="text-lg text-gray-600">
-                {selectedProvince?.name}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {selectedProvince && !selectedRegency && (
-          <div className="mt-12">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-8">
-              <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                {selectedProvince.name}
-              </h1>
-              <p className="text-lg text-gray-600">
-                Province
-              </p>
-            </div>
-          </div>
-        )}
-      </main>
-    </div>
+      <div className="flex-1">
+        <Header
+          selectedProvince={selectedProvince}
+          selectedRegency={selectedRegency}
+          selectedDistrict={selectedDistrict}
+        />
+        <ContentArea
+          selectedProvince={selectedProvince}
+          selectedRegency={selectedRegency}
+          selectedDistrict={selectedDistrict}
+        />
+      </div>
+    </main>
   );
 }
